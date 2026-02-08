@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AgriConnect | Marketplace</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;}
+nav{background:#2e7d32;color:white;padding:15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;}
+nav button, nav select{margin-left:10px;font-weight:bold;}
+nav button{background:none;border:none;color:white;font-size:16px;cursor:pointer;margin-top:5px;}
+.container{max-width:1100px;margin:auto;padding:20px;}
+.card{background:white;padding:20px;border-radius:10px;margin-bottom:20px;box-shadow:0 3px 6px rgba(0,0,0,0.1);}
+h2{color:#2e7d32;margin-top:0;}
+input,select{width:100%;padding:8px;margin:6px 0;border:1px solid #ccc;border-radius:5px;}
+button.action{background:#2e7d32;color:white;padding:10px;border:none;border-radius:5px;cursor:pointer;margin-top:5px;}
+button.action:hover{background:#1b5e20;}
+.product{border-bottom:1px solid #ddd;padding:10px 0;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+.product img{width:120px;height:120px;object-fit:cover;border-radius:5px;}
+.hidden{display:none;}
+footer{background:#1b5e20;color:white;text-align:center;padding:15px;margin-top:20px;}
+.cart-item{margin-bottom:5px;}
+.message{padding:10px;margin-top:5px;border-radius:5px;}
+.success{background:#e0f7fa;color:#00695c;}
+.error{background:#ffcdd2;color:#c62828;}
+</style>
+</head>
+<body>
+
+<nav>
+  <b id="siteName">🌾 AgriConnect</b>
+  <div>
+    <button id="menuHome" onclick="show('home')">Home</button>
+    <button id="menuAuth" onclick="show('auth')">Login/Register</button>
+    <button id="menuMarket" onclick="show('market')">Market</button>
+    <button id="menuContact" onclick="show('contact')">Contact</button>
+    <select id="languageSelect" onchange="changeLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="np">नेपाली</option>
+    </select>
+  </div>
+</nav>
+
+<div class="container">
+
+<!-- HOME -->
+<div id="home" class="card">
+<h2 id="homeTitle">Welcome to AgriConnect</h2>
+<p id="homeDesc">Digital marketplace connecting farmers and buyers directly. Browse fresh products even without login!</p>
+
+<h2 id="instructionsTitle">Step-by-Step Instructions</h2>
+<button class="action" id="toggleInstructionsBtn" onclick="toggleInstructions()">Show/Hide Instructions</button>
+<div id="instructions" style="display:none;"></div>
+</div>
+
+<!-- LOGIN & REGISTER -->
+<div id="auth" class="card hidden">
+<h2 id="authTitle">Login / Register</h2>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<select id="role">
+<option value="buyer">Buyer</option>
+<option value="seller">Seller</option>
+</select>
+<button class="action" id="authBtn" onclick="loginRegister()">Login / Register</button>
+<div id="authMessage"></div>
+</div>
+
+<!-- MARKET -->
+<div id="market" class="card">
+
+<!-- Seller Panel -->
+<div id="sellerPanel" class="hidden">
+<h2 id="sellerTitle">➕ Add Product (Farmer)</h2>
+<input id="pname" placeholder="Product name">
+<input id="pprice" type="number" placeholder="Price per kg">
+<input id="pimage" placeholder="Image URL">
+<input id="plocation" placeholder="Farmer Location">
+<button class="action" id="addProductBtn" onclick="addProduct()">Add Product</button>
+<div id="sellerMessage"></div>
+</div>
+
+<h2 id="marketTitle">🛒 Market</h2>
+<div id="productList"></div>
+
+<!-- Cart (buyers only) -->
+<div id="cartContainer" class="hidden">
+<h3 id="cartTitle">Cart</h3>
+<div id="cartList"></div>
+<div id="cartTotal"></div>
+</div>
+
+</div>
+
+<!-- CONTACT -->
+<div id="contact" class="card hidden">
+<h2 id="contactTitle">Contact</h2>
+<p id="contactEmail">Email: agriconnect@gmail.com</p>
+<p id="contactPhone">Phone: +977 98XXXXXXXX</p>
+</div>
+
+</div>
+
+<footer id="footerText">AgriConnect | Farmer–Buyer Marketplace</footer>
+
+<script>
+// Language texts
+const lang = {
+en: {
+menuHome:"Home",menuAuth:"Login/Register",menuMarket:"Market",menuContact:"Contact",
+homeTitle:"Welcome to AgriConnect",
+homeDesc:"Digital marketplace connecting farmers and buyers directly. Browse fresh products even without login!",
+instructionsTitle:"Step-by-Step Instructions",toggleInstructionsBtn:"Show/Hide Instructions",
+instructions:[
+"Step 1: Click 'Login/Register' in the menu.",
+"Step 2: Enter your username, password, and choose role (Buyer or Seller).",
+"Step 3: Buyers: Browse the market and click 'Add to Cart' for products you want.",
+"Step 4: Buyers: Check your cart to see total items and amount.",
+"Step 5: Sellers: Go to 'Add Product', enter name, price, image URL, and location.",
+"Step 6: Sellers: Click 'Add Product' to add it to the market immediately.",
+"Step 7: Use 'Market' page to see all products (buyers) or manage your products (sellers).",
+"Step 8: For questions, go to the 'Contact' page."
+],
+authTitle:"Login / Register",username:"Username",password:"Password",
+roleBuyer:"Buyer",roleSeller:"Seller",authBtn:"Login / Register",
+sellerTitle:"➕ Add Product (Farmer)",pname:"Product name",pprice:"Price per kg",
+pimage:"Image URL",plocation:"Farmer Location",addProductBtn:"Add Product",
+marketTitle:"🛒 Market",cartTitle:"Cart",
+contactTitle:"Contact",contactEmail:"Email: agriconnect@gmail.com",contactPhone:"Phone: +977 98XXXXXXXX",
+footerText:"AgriConnect | Farmer–Buyer Marketplace",
+successProduct:"Product added successfully!",errorFill:"Fill all fields",
+successLogin:"Logged in as ",errorPassword:"Wrong password",addCartBtn:"Add to Cart"
+},
+np:{
+menuHome:"गृहपृष्ठ",menuAuth:"लगिन/रजिष्टर",menuMarket:"बजार",menuContact:"सम्पर्क",
+homeTitle:"AgriConnect मा स्वागत छ",
+homeDesc:"कृषक र किनमेल गर्नेहरूलाई सिधै जोड्ने डिजिटल बजार। लगिन नगरी पनि उत्पादनहरू हेर्न सकिन्छ!",
+instructionsTitle:"कसरी प्रयोग गर्ने",toggleInstructionsBtn:"निर्देश देखाउनु/लुकाउनु",
+instructions:[
+"चरण 1: मेनुमा 'लगिन/रजिष्टर' क्लिक गर्नुहोस्।",
+"चरण 2: आफ्नो प्रयोगकर्ता नाम, पासवर्ड र भूमिका (Buyer वा Seller) छान्नुहोस्।",
+"चरण 3: Buyer: बजार ब्राउज गरेर 'Add to Cart' क्लिक गर्नुहोस्।",
+"चरण 4: Buyer: आफ्नो कार्टमा कुल सामान र रकम जाँच गर्नुहोस्।",
+"चरण 5: Seller: 'Add Product' मा गएर नाम, मूल्य, फोटो URL र स्थान भर्नुहोस्।",
+"चरण 6: Seller: 'Add Product' क्लिक गरेर तुरुन्त बजारमा थप्नुहोस्।",
+"चरण 7: 'Market' पृष्ठमा सबै उत्पादनहरू हेर्नुहोस् (buyers) वा आफ्नो उत्पादन व्यवस्थापन गर्नुहोस् (sellers)।",
+"चरण 8: प्रश्नको लागि 'Contact' पृष्ठ प्रयोग गर्नुहोस्।"
+],
+authTitle:"लगिन/रजिष्टर",username:"प्रयोगकर्ता नाम",password:"पासवर्ड",
+roleBuyer:"Buyer",roleSeller:"Seller",authBtn:"लगिन/रजिष्टर",
+sellerTitle:"➕ उत्पादन थप्नुहोस् (कृषक)",pname:"उत्पादन नाम",pprice:"प्रति किलो मूल्य",
+pimage:"फोटो URL",plocation:"कृषक स्थान",addProductBtn:"उत्पादन थप्नुहोस्",
+marketTitle:"🛒 बजार",cartTitle:"कार्ट",
+contactTitle:"सम्पर्क",contactEmail:"इमेल: agriconnect@gmail.com",contactPhone:"फोन: +977 98XXXXXXXX",
+footerText:"AgriConnect | कृषक–किनमेल बजार",
+successProduct:"उत्पादन सफलतापूर्वक थपियो!",errorFill:"सबै फिल्डहरू भर्नुहोस्",
+successLogin:"लग इन भयो: ",errorPassword:"गलत पासवर्ड",addCartBtn:"कार्टमा थप्नुहोस्"
+}
+};
+
+// Language
+let currentLang="en";
+
+// Users, products, cart
+let users=[],currentUser=null,currentRole=null,cart={};
+
+// Products with Nepali names, farmers, locations
+let products=[
+  {name:"Apple", name_np:"स्याउ", price:35, farmer:"Ram", farmer_np:"राम", location:"Kathmandu", location_np:"काठमाडौं", image:"https://images.unsplash.com/photo-1567306226416-28f0efdc88ce"},
+  {name:"Tomato", name_np:"गोलभेंडा", price:30, farmer:"Sita", farmer_np:"सीता", location:"Lalitpur", location_np:"ललितपुर", image:"https://images.unsplash.com/photo-1592924357228-91a4daadcfea"},
+  {name:"potato", name_np:"आलु", price:120, farmer:"Hari", farmer_np:"हरि", location:"Bhaktapur", location_np:"भक्तपुर", image:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N//AABEIAJQA2gMBIgACEQEDEQH/xAAbAAEAAgMBAQAAAAAAAAAAAAAAAwQBBQYCB//EADMQAAICAQMDAwQABQQCAwAAAAECAAMRBBIhBTFBE1FhBiIycRQjkbHBQlKBoWLhFiUz/8QAGgEBAAMBAQEAAAAAAAAAAAAAAAIDBAEFBv/EACIRAAICAgMAAwEBAQAAAAAAAAABAgMRIQQSMRNBUSIzFP/aAAwDAQACEQMRAD8A+4xEQBERAEREAREQBEwTI7L607tz7CRlJL06lkkiVH1oH4pn9nEjHUMjIQH9NKnyK19klXL8L8zKK9Rr/wBasP1zLNV9dqgowMnG2EvGccWvSWJjIjMsImYiIAiYzGRAMxMZmYAiIgCIiAIiIAiIgCIiAIiYzAMyG69K1+48nxItVqhUpC8n4lEEuSSeT5mW7kqGl6Wwqztli3UPYcA4HxIq62GcnM9UVlRydxMnK/bweTMeJT3Jluo6RXKTwyhQeAB8T0ruMK6HPOSD2kd1gOQDyJVNJLJOOcla1mz9mMecyB7mqYshwfBkWoscODnaPI95Q1V5H+qYXb1eUaYwydR0jqg1g9KwYuAzj3E2s+a6bXPptVXch5Vge/f3E719YP4SuypsmxQVJE9jh8xWVvt6jJyOP0ksfZYtuSvvyfaVLNZYWAQY/wCJUXJJYtuZjySZJ5xjtIT5MpvC0iKqS9Mvfdn/APRpEdVqqzlX3fDCe/vAPY/GJE49RfuXb8Sh2TX2WKEfwtafqqnC6hNh/wBw7TZK4cAqcg9pzFiAKVw3PzJdDrn0rhTlqvKnx+poo5rziZCyjWYnSRI6rFtRXQgqfIkk9JPJlERE6BERAEREAREQDEpa3UlfsrIB8mTau7012j8m/wCprcBjnvMXKvcf5iXVQztjGTPWWVVKqCSQMZxj5kb7wVFag5ODk9hLlSmYYRcmXyeEeq+2ccyK/U112LWSQzduD/eTZxxIbHE0y/lFSWWebX2jg9/aa++0Ak+ZLfZgTVanUBSN7ABjtBPkzzr7fw1VwPOpuB4M02ssJ7GZ6prxpq/UYMckKNozkkyqLDagJXHMxS2bIRwQ1l7E/mAK3IIzOi6T1UW01aZn3Mi4PxOftwq5Pf3mp+m+pf8A3Gp+7K78D48TlcpLLXhbOCnHZ9VpCkAiWwpYfaOZrNJcGQEHjEvU6lF5JB/U9Cmafp5lkWno9112Bf5u0t7qMCV9VZ6SHAyfaW/4mvHOAD4lS9KloZUyFGfkzRao9cplcM52a5dU9hsXaAy/MiuYDLAZPtmehWqqWU8t5PcynezAHD8gzzZSNiWTadI6j/DX7LD/ACmPPwfedOpzyO0+dWW8Ek8CdZ9NdQ/i9L6LkGysDHyvgz1uByXL+GY+VTj+kbuJgTM9UxiIiAIiIAnmxgqknsJma/qt+ysIPPJ/Uqts6QciUY9ngr6i7e5Zux/tI0/mjIJ2Edu08VYbv28SzWFH49p4qk5vLNrSisElS54k+dshTamcADPf5ni68YOJrUowjkqabJLHHma+6231myV9PA24znMxfq0pTdawVfcmVbbw3aY7rsothBmLrMzX6hsyW23Az4lZNLqNS32rtQn827f+5heZvRpjhelPUIl42scYlO0elUxVWIUZAHJM6ijolFQ3Wk2MPfgf0lqrToq4FKoP0Myfwv7JfOl4cFrEvNLCuq1j4IQmaPoPSOq6XWsW0OpKsxyxqOD/AFn18BlUDMi2DBGT388ycalGLj+j/ob+jXaE3pVtspdOPIklgfNe1nRazkqOA0stkdu0guIwDI/GkV9ssl9X7R7ieW1HuZUa4f6sSJ3D9sYM5Jy+jqijOpsvaxfScKgOWz5lHU6hnX/aZaB3DHgcSnbUllZYDGTzKnktjghzuQhu5EufTmsfSdRrY8Vk7W/RkHp54HtxFFRW0cHvLqJOE00LEpQaPpomZHpzmisnuVH9pJPqU8o8MREToEGIMAxNJ1Ny2r2gcYxn2m7nP9RLDVkrwNxyDMXO/wAy/jr+jG8KM9pk2HadjYOe+JXtOJHUzBAHOTPE7tG3qXE1QcHDZwcH9yK26VXtCE4kFmo/c5K7R1QJdRYGXD4MqoXsfYqkt8StbZfbqa66lDI35c+fE6PRaRNPXjvYfyMjCDsZKTUEQ6XpyJhrgGf/AKEu7ACPYfMlCcfE816dK0CIoVfAE3RqwtGdzy9kI3Z+8g/KjEMZ7sXae8r2PiUy0Fsyx754kLPKiXXF3W0oRuypUY4+Zl7cShzLumCWywgZlJ32OQo4PJ/c8rqDaG+1l2tjk9/mebLOTxI9iyMcGLXGORKN9+BhTiGLAtliQTnB8SnrMlcjx2nMlqRcp1eTzj5mv60b7iBp7fTAYEtn5GBIUuI/MTY6HbZXtfDbT2nfrJ3BY0yvtG7n2lyin1Lq0H5MwAlRtStecHAHmXekWF71vbjb+A/zL+NW5zRRbLCbO5rwFAHYcCe5S0t25ZcBn0i8PHZmIidAiIgGJpeqKE1GSDhxN3KvUNP69BC/kORM/JrdkMIsrl1kcnbqNhfarPtIHHmejZxme3rVXYP9pA5Eh9NVQbSSO4OZ89ZBpnprrjRBqLMKzMQqgEkk8CQ/lg5MlvOwAmotk44Gf6/ENsUYlPXZbnRsOk6ZVX+II+7sufabasjPPeVkIrrVV8LMJeu7gzZFqGDJLMmbJ1V69pJAPkTDEAGUX1ZVcgbvieLNVhTND5EcFareSS20ZPMp22Ak+wlW/UMLOMbcf9yu1mXLbj2xjMwTt7M0RrwS2X1rb6WfvIzIbLQDyRj5ni1xn5lSy3fkEcHjEqyXJE/qjIKnjxjyJHv2qQTmQeoFwOwEw2WGROE8GXO7tK1ucYIkqqW7e8xaPvAkzqKfoF7B3IM0lvXRT1HU007yVtZftHHBnWpWyDdWu7yBNXoPphlsNli5dmLE/JmqinvHZVZb1K/T7bNUwa5eM8D3nX9PqbAxkASPQdC2YO3mdFpNCVA+2enTQo+GG23sT6EMF5m0TsJBTTtHaWQJvXhkZmIidOCIiAJgiZmDAOa+pS+nX16awx7MB5E5FvqzRBilwekjg7xPpuo06XptdcgzketfRNOqY2U8MfE87k8RzeYmym+KWJHM2fVPTlJzqkIz4Imu1f1j08HHrg/oZlnW/Ql6vzSHHwJrz9JlPy0x/pMK4uHvJs+WLWj6MtwK/acj+8qV76RhrCxz3PmV9I9p0dO7IZVCkEdyBiZ9Q2KwYbZlnp4IpFv1d3OePiQ6i8L3Ydu0rpipMLnAkdqCz7/OOJW1omkskd2pB95CdUQPt5kVlHqcODjOeJk0SrqW6M+u1nfieVVjaePtx38yVaBjntJVZcYHiSSDZF6YxyO8ODXTipRgDgGenYA5JwvmU36irA7ftwcfuTSObZYDbAuQAx54nmsWanUpTSu6124X/Jms/jPVt2IxL+wm+6Q66HNinNjfk3+Jpop+R78K7Z9Fr06rpPQatJRi5xZe3LMOw+BNivT6R4E0en6y3uP3NtpeoLZPerUIrETypuTeWXE0yL2AkqoB4mK3DjMkl2iAiIg4IiIAiIgCIiAJgiZiAeGrDdwJG2mqbui/0k8xOA1+r6ZVfSVVQrD8SPeczrNHZpmC2KQw7H3nbYlTqFVdtDLYgYY8iZORxY2f0vS+q9weD5vd1CzR6ta2p/lscFs9jNqNjoGT8SPaa3r9tWmtwa96KcjPJE1qfVehrT07hYmP/DI/6njzra00ellS2jdMGQvlRtzwc95kbeecjHHM0F/1V0pkwmqT/kEf4mo1H1NphbldaRWvZE8mVfFL8J6Opv1gViF4EgfWBEJB5I/c47U/UumsP2K747YWUrOrarUcU1Oi/J7yaomw5xR1eo6m/HI2+czXnVmwla25J/L2mmop1NzBrrGm401AQS6NC+yErfw2fTglAJXl27se82SXkcZmpqOJarf5mqCx4Z5b2bOvUkTbdO1Tbx9xmhqVm7cze9J0bFgTNEM5KJnXaCwsi5mwXtKWhq2oP1Lo4E2rwymYiJ0CIiAIiIAiIgCIiAIiIAkVyF0I95LMGAcX9RfT7asF0HM4DqH05qKnbdU2P1PuDoD3lS/QVXDlBMlnFUto0Q5DWj4K/R/9yEfsTwejKRwon2jV/TmntyQgGZqNR9IqSSnEofHmvC5ciL9PmSdGQEHaJar6cq+J27/Sly9jn/ief/i1058Mx8kTkk04XxJkobwJ11X0uwxumw0/06ifkok1RJkXajjKdBZZ2WbPR9GsYjck7KnpFSYwgl2rRKv+mXRoK5XHP6Ho2zH2ib7R6Na/EuJQB2EmCj2l8YJFLk2EUKABPcRJkRERAEREAREQBERAEREAREQBERAMGYiIBggTztHtEQcMbB7TGxfaZicOmNi+0yEX2mYnfoGQo9p6AxETgPURE6BERAEREAREQD//2Q=="},
+  {name:"Banana", name_np:"केरा", price:90, farmer:"Ramesh", farmer_np:"रामेश", location:"Chitwan", location_np:"चितवन", image:"data:image/jpeg;base64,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"},
+  {name:"Carrots", name_np:"गाजर", price:40, farmer:"Gita", farmer_np:"गीता", location:"Kathmandu", location_np:"काठमाडौं", image:"data:image/jpeg;base64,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"}
+];
+
+// Show section
+function show(id){
+  document.querySelectorAll('.card').forEach(c=>c.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  if(id==='market') renderMarket();
+}
+
+// Toggle instructions
+function toggleInstructions(){
+  const div=document.getElementById('instructions');
+  div.style.display=div.style.display==='none'?'block':'none';
+}
+
+// Change language
+function changeLanguage(code){
+  currentLang=code;
+  const t=lang[code];
+  // Menu
+  document.getElementById("menuHome").innerText=t.menuHome;
+  document.getElementById("menuAuth").innerText=t.menuAuth;
+  document.getElementById("menuMarket").innerText=t.menuMarket;
+  document.getElementById("menuContact").innerText=t.menuContact;
+  // Home
+  document.getElementById("homeTitle").innerText=t.homeTitle;
+  document.getElementById("homeDesc").innerText=t.homeDesc;
+  document.getElementById("instructionsTitle").innerText=t.instructionsTitle;
+  document.getElementById("toggleInstructionsBtn").innerText=t.toggleInstructionsBtn;
+  let html="<ol>";
+  t.instructions.forEach(i=>{html+=`<li>${i}</li>`;});
+  html+="</ol>";
+  document.getElementById("instructions").innerHTML=html;
+  // Auth
+  document.getElementById("authTitle").innerText=t.authTitle;
+  username.placeholder=t.username;
+  password.placeholder=t.password;
+  role.options[0].text=t.roleBuyer;
+  role.options[1].text=t.roleSeller;
+  document.getElementById("authBtn").innerText=t.authBtn;
+  // Seller
+  document.getElementById("sellerTitle").innerText=t.sellerTitle;
+  pname.placeholder=t.pname;
+  pprice.placeholder=t.pprice;
+  pimage.placeholder=t.pimage;
+  plocation.placeholder=t.plocation;
+  document.getElementById("addProductBtn").innerText=t.addProductBtn;
+  // Market
+  document.getElementById("marketTitle").innerText=t.marketTitle;
+  document.getElementById("cartTitle").innerText=t.cartTitle;
+  // Contact
+  document.getElementById("contactTitle").innerText=t.contactTitle;
+  document.getElementById("contactEmail").innerText=t.contactEmail;
+  document.getElementById("contactPhone").innerText=t.contactPhone;
+  // Footer
+  document.getElementById("footerText").innerText=t.footerText;
+  renderMarket();
+}
+
+// Login/Register
+function loginRegister(){
+  const t=lang[currentLang];
+  let u=username.value.trim(); let p=password.value.trim(); let r=role.value;
+  const msg=document.getElementById('authMessage'); msg.innerHTML="";
+  if(!u||!p){msg.innerHTML='<div class="message error">'+t.errorFill+'</div>'; return;}
+  let user=users.find(x=>x.u===u);
+  if(user){if(user.p!==p){msg.innerHTML='<div class="message error">'+t.errorPassword+'</div>'; return;} currentRole=user.r;}
+  else{users.push({u,p,r}); currentRole=r;}
+  currentUser=u;
+  msg.innerHTML='<div class="message success">'+t.successLogin+currentRole+'</div>';
+  if(currentRole==="seller"){sellerPanel.classList.remove('hidden');cartContainer.classList.add('hidden');}
+  else{sellerPanel.classList.add('hidden');cartContainer.classList.remove('hidden');}
+  show('market');
+}
+
+// Seller adds product
+function addProduct(){
+  const t=lang[currentLang];
+  let name=pname.value.trim(); let price=parseFloat(pprice.value); let image=pimage.value.trim(); let loc=plocation.value.trim();
+  const msg=document.getElementById('sellerMessage'); msg.innerHTML="";
+  if(!name||!price||!loc||!image){msg.innerHTML='<div class="message error">'+t.errorFill+'</div>'; return;}
+  products.push({
+    name,name_np:name, // for simplicity, using same name as Nepali placeholder
+    price,farmer:currentUser,farmer_np:currentUser, // using username as Nepali name
+    location:loc,location_np:loc, // same location as Nepali placeholder
+    image:image
+  });
+  pname.value="";pprice.value="";plocation.value="";pimage.value="";
+  msg.innerHTML='<div class="message success">'+t.successProduct+'</div>';
+  renderMarket();
+}
+
+// Render Market
+function renderMarket(){
+  const t = lang[currentLang];
+  const list = productList;
+  list.innerHTML = "";
+  products.forEach((p,index)=>{
+    const productName = currentLang==="np" ? p.name_np : p.name;
+    const farmerName = currentLang==="np" ? p.farmer_np : p.farmer;
+    const locationName = currentLang==="np" ? p.location_np : p.location;
+    let addCartBtn = "";
+    if(currentRole==="buyer"){
+      addCartBtn = `<button class="action" onclick="addToCart(${index})">${t.addCartBtn}</button>`;
+    }
+    list.innerHTML += `<div class="product">
+      <img src="${p.image}" alt="${productName}">
+      <div>
+        <b>${productName}</b> – Rs ${p.price}/kg<br>
+        <small>Farmer: ${farmerName} | Location: ${locationName}</small><br>
+        ${addCartBtn}
+      </div>
+    </div>`;
+  });
+  renderCart();
+}
+
+// Cart
+function addToCart(index){const p=products[index]; if(!cart[p.name]) cart[p.name]=0; cart[p.name]++; renderCart();}
+function renderCart(){
+  const list=cartList; const totalDiv=cartTotal; list.innerHTML=""; let total=0;
+  if(currentRole==="buyer"){
+    for(let item in cart){
+      const p=products.find(pr=>pr.name===item);
+      let sub=p.price*cart[item]; total+=sub;
+      list.innerHTML+=`<div class="cart-item">${currentLang==="np"?p.name_np:p.name} x ${cart[item]} = Rs ${sub}</div>`;
+    }
+    totalDiv.innerHTML=total>0?`<b>Total: Rs ${total}</b>`:"";
+  } else{list.innerHTML=""; totalDiv.innerHTML="";}
+}
+
+// Initial render
+renderMarket();
+
+</script>
+</body>
+</html>
